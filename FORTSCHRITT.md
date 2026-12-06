@@ -16,6 +16,5 @@
 - Stufe 7: Updates (Ausstehend)
 
 ## Protokoll
+- [2026-12-06] Syslinux-Hintergrundbild in `config/bootloaders/syslinux/splash.png` durch `branding/boot-640x480.png` ersetzt.
 - [2026-12-06] Erstellung von `.github/workflows/test-iso.yml` für automatisierte BIOS- und UEFI-Boot-Tests per QEMU, mit artifact download, KVM/TCG Timeout-Steuerung, QEMU-Monitor Screendumps, ImageMagick-Helligkeitsprüfung und Job-Summary.
-- [2026-12-06] Durchführung von Stufe 2 Schritt 1c: Bootloader-Vorlagen (`isolinux`, `syslinux`, `grub2`) integriert, Branding-Hintergrundbilder zugewiesen, Menütitel auf "Juke OS" und Einträge auf "Juke OS (Live)" / "Juke OS (abgesicherter Modus)" angepasst. `FORTSCHRITT.md` aktualisiert.
-- [2026-12-06] Bootloader-Vorlagen (syslinux) aus `/usr/share/live/build/bootloaders` nach `config/bootloaders/` kopiert.
