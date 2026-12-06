@@ -88,6 +88,7 @@ jobs:
             exit 1
           fi
           
+          T_10=$(( 10 * SCALE ))
           T_ENTER=$(( 20 * SCALE ))
           T_60=$(( 60 * SCALE ))
           T_120=$(( 120 * SCALE ))
@@ -106,8 +107,19 @@ jobs:
           QEMU_PID=$!
           echo "QEMU BIOS PID: $QEMU_PID"
           
-          echo "Waiting $T_ENTER seconds before sending Enter..."
-          sleep "$T_ENTER"
+          echo "Waiting $T_10 seconds for 10s snapshot..."
+          sleep "$T_10"
+          python3 -c "
+          import socket
+          s = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
+          s.connect('qemu-monitor-bios.sock')
+          s.sendall(b'screendump bios-screenshot-10s.ppm\n')
+          s.close()
+          "
+          
+          SLEEP_ENTER=$(( T_ENTER - T_10 ))
+          echo "Waiting $SLEEP_ENTER additional seconds before sending Enter..."
+          sleep "$SLEEP_ENTER"
           
           echo "Sending 'sendkey ret' via QEMU monitor..."
           python3 -c "
@@ -153,7 +165,7 @@ jobs:
           
           kill $QEMU_PID || true
           
-          for t in 60s 120s 240s; do
+          for t in 10s 60s 120s 240s; do
             if [ -f "bios-screenshot-$t.ppm" ]; then
               convert "bios-screenshot-$t.ppm" "bios-screenshot-$t.png"
             else
