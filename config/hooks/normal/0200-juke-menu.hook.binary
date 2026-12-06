@@ -1,0 +1,10 @@
+#!/bin/sh
+# Menüeinträge umbenennen (bricht nie ab, zeigt das Ergebnis im Log)
+B=binary; [ -d "$B" ] || B=.
+for f in "$B"/isolinux/live.cfg "$B"/boot/grub/grub.cfg "$B"/boot/grub/live.cfg; do
+  [ -f "$f" ] || continue
+  sed -i -e 's/Live system ([a-z0-9-]* fail-safe mode)/Juke OS (abgesicherter Modus)/' \
+         -e 's/Live system ([a-z0-9-]*)/Juke OS (Live)/' "$f"
+  echo "Menue angepasst: $f"; grep -n "Juke OS" "$f" || true
+done
+exit 0
