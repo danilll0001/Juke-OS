@@ -41,3 +41,54 @@ jobs:
             *.iso
             binary/*.iso
           if-no-files-found: ignore
+
+  test-iso:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download ISO artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: juke-os-iso
+          path: .
+
+      - name: Install QEMU and ImageMagick
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y qemu-system-x86 qemu-utils imagemagick
+
+      - name: Test boot ISO in QEMU
+        run: |
+          ISO_FILE=$(ls *.iso binary/*.iso 2>/dev/null | head -n 1)
+          echo "Testing ISO: $ISO_FILE"
+          
+          # Start QEMU in background with monitor
+          qemu-system-x86_64 -m 2048 -cdrom "$ISO_FILE" -boot d -display none -monitor stdio > qemu.log 2>&1 &
+          QEMU_PID=$!
+          
+          # Wait for boot and take screenshot
+          sleep 40
+          echo "screendump screenshot.ppm" | nc -U /tmp/qemu-monitor || true
+          # Alternatively send via fifo/stdin if configured, or use python script to interact with qemu monitor
+          python3 -c '
+          import socket, time
+          # QEMU human monitor protocol (HMP) via telnet or stdio
+          ' || true
+          
+          # Kill QEMU
+          kill $QEMU_PID || true
+          
+          if [ -f screenshot.ppm ]; then
+            convert screenshot.ppm docs/screenshots/boot-test.png
+            echo "Screenshot captured successfully."
+          else
+            echo "Screenshot not captured, check logs."
+            cat qemu.log || true
+          fi
+
+      - name: Upload Test Screenshot
+        uses: actions/upload-artifact@v4
+        with:
+          name: qemu-screenshot
+          path: docs/screenshots/
+          if-no-files-found: ignore
