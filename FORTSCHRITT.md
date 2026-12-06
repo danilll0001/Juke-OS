@@ -10,6 +10,7 @@
   - [x] Schritt 1a: Logo (SVG mit rx 10) und transparentes Logo erzeugt.
   - [x] Schritt 1b: Boot- und GRUB-Hintergrundbilder (`boot-640x480.png`, `grub-1920x1080.png`) aus `branding/logo.svg` erzeugt.
   - [x] Schritt 1c: Bootloader-Vorlagen nach `config/bootloaders/` kopiert, Hintergründe (`boot-640x480.png` für Syslinux/Isolinux als `splash.png`, `grub-1920x1080.png` für GRUB als `grub-background.png`) gesetzt, Menütitel "Juke OS" und Einträge "Juke OS (Live)" sowie "Juke OS (abgesicherter Modus)" konfiguriert.
+  - [x] Schritt 1d: Desktop-Wallpaper `branding/wallpaper-1920x1080.png` mit Farbverlauf (#0F2A2E nach #153B41) und zentriertem 14%-Logo (35% Deckkraft) erzeugt.
 - Stufe 3: Launcher Juke TV und TV-Modus (Ausstehend)
 - Stufe 4: Setup-Assistent (Ausstehend)
 - Stufe 5: Normal-Modus (Ausstehend)
@@ -23,6 +24,7 @@
 - [2026-12-06] Syslinux-Hintergrundbild in `config/bootloaders/syslinux/splash.png` durch `branding/boot-640x480.png` ersetzt.
 - [2026-12-06] Erstellung von `.github/workflows/test-iso.yml` für automatisierte BIOS- und UEFI-Boot-Tests per QEMU, mit artifact download, KVM/TCG Timeout-Steuerung, QEMU-Monitor Screendumps, ImageMagick-Helligkeitsprüfung und Job-Summary.
 - [2026-12-06] Live-Build-Bootloader in Debian Trixie via GitHub Actions inspiziert und in `docs/live-build-bootloaders.txt` gespeichert.
+- [2026-12-06] Desktop-Wallpaper `branding/wallpaper-1920x1080.png` mit Farbverlauf (#0F2A2E nach #153B41) und zentriertem 14%-Logo (35% Deckkraft) in `branding/generate_assets.py` implementiert und erzeugt.
 
 ## Offen (später)
 - Boot-Menü BIOS: Text "Boot menu" und Liste überlappen das Logo. Logo im Bild höher setzen (branding/generate_assets.py).
