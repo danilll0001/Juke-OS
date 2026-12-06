@@ -2,6 +2,8 @@ name: Inspect Live-Build Bootloaders
 
 on:
   workflow_dispatch:
+  push:
+    branches: [main]
 
 jobs:
   inspect:
