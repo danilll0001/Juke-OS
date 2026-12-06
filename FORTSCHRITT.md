@@ -16,3 +16,4 @@
 ## Protokoll
 - [2026-12-06] Erstellung von `.github/workflows/test-iso.yml` für automatisierte BIOS- und UEFI-Boot-Tests per QEMU, mit artifact download, KVM/TCG Timeout-Steuerung, QEMU-Monitor Screendumps, ImageMagick-Helligkeitsprüfung und Job-Summary.
 - [2026-12-06] Verbesserung von `.github/workflows/test-iso.yml`: Automatischen Tastendruck (`sendkey ret` nach 20s) eingebaut, um das Live-System zu starten. Erstellung von 3 Screenshots pro Modus (60s, 120s, 240s, skaliert bei TCG), striktes OVMF pflash Booten ohne `-bios`-Fallback sowie ISO-EFI-Strukturprüfung per `xorriso` hinzugefügt.
+- [2026-12-06] Behebung des UEFI-Testfehlers in `.github/workflows/test-iso.yml`: Robuste Suche nach OVMF-Firmware-Dateien (`OVMF_CODE_4M.fd`, `OVMF_CODE.fd`, etc.), Diagnoseausgabe per `dpkg -L ovmf` und `ls -R`, beschreibbare Kopie der Variablen-Datei im Arbeitsverzeichnis sowie `if: always()` für Screenshot-Analyse und Artifact-Upload ergänzt.
