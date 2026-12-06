@@ -5,7 +5,7 @@ lightdm-gtk-greeter
 xfce4-session
 xfce4-panel
 xfce4-settings
-xfce4-wm
+xfwm4
 thunar
 xfce4-terminal
 network-manager
