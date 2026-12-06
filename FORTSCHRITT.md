@@ -6,6 +6,7 @@
   - [x] Schritt 2: UEFI bootet bis XFCE
   - [ ] Schritt 3: Test auf dem Aspire (offen)
 - Stufe 2: Branding und Boot
+  - [x] Schritt 1: Boot-Menü, Name (fertig gebaut, wartet auf Build-Ergebnis)
   - [x] Schritt 1a: Logo (SVG mit rx 10) und transparentes Logo erzeugt.
   - [x] Schritt 1b: Boot- und GRUB-Hintergrundbilder (`boot-640x480.png`, `grub-1920x1080.png`) aus `branding/logo.svg` erzeugt.
   - [x] Schritt 1c: Bootloader-Vorlagen nach `config/bootloaders/` kopiert, Hintergründe (`boot-640x480.png` für Syslinux/Isolinux als `splash.png`, `grub-1920x1080.png` für GRUB als `grub-background.png`) gesetzt, Menütitel "Juke OS" und Einträge "Juke OS (Live)" sowie "Juke OS (abgesicherter Modus)" konfiguriert.
@@ -16,6 +17,7 @@
 - Stufe 7: Updates (Ausstehend)
 
 ## Protokoll
+- [2026-12-06] Skript `generate_assets.py` nach `branding/` verschoben und Pfade im Skript angepasst.
 - [2026-12-06] Live-Build-Bootparameter `user-fullname=Juke` in `config/binary` (`LB_BOOTAPPEND_LIVE`) ergänzt.
 - [2026-12-06] Live-Build-Hook `config/hooks/normal/0100-juke-name.hook.chroot` erstellt, um `NAME` und `PRETTY_NAME` in `/usr/lib/os-release` auf "Juke OS" zu setzen.
 - [2026-12-06] Syslinux-Hintergrundbild in `config/bootloaders/syslinux/splash.png` durch `branding/boot-640x480.png` ersetzt.
