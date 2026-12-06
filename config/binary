@@ -1,0 +1,7 @@
+# live-build binary configuration for Juke OS
+LB_BINARY_IMAGES="iso-hybrid"
+LB_ISO_APPLICATION="Juke OS"
+LB_ISO_PREPARER="Juke OS <https://github.com/danilll0001/Juke-OS>"
+LB_ISO_PUBLISHER="Juke OS"
+LB_ISO_VOLUME="JUKEOS_2026"
+LB_BOOTLOADER="syslinux,grub-efi"

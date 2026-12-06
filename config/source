@@ -1,0 +1,2 @@
+# live-build source configuration for Juke OS
+LB_SOURCE="false"

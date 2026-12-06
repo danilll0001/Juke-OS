@@ -3,8 +3,8 @@
 ## Aktueller Stand
 - Stufe 1: Basis-ISO (In Arbeit)
   - [x] Schritt 1.1: Projektstruktur, `FORTSCHRITT.md` und `GEMINI.md` erstellt.
-  - [ ] Schritt 1.2: live-build Konfiguration (`config/`) für Debian 13 (trixie) mit XFCE, BIOS/UEFI und non-free-firmware erstellen.
-  - [ ] Schritt 1.3: GitHub Actions Workflow (`.github/workflows/build-iso.yml`) zum Bauen der ISO erstellen.
+  - [x] Schritt 1.2: live-build Konfiguration (`config/`) für Debian 13 (trixie) mit XFCE, BIOS/UEFI und non-free-firmware erstellt.
+  - [x] Schritt 1.3: GitHub Actions Workflow (`.github/workflows/build-iso.yml`) zum Bauen der ISO erstellt.
   - [ ] Schritt 1.4: QEMU Boot-Test Workflow oder lokaler Test vorbereiten.
 - Stufe 2: Branding und Boot (Ausstehend)
 - Stufe 3: Launcher Juke TV und TV-Modus (Ausstehend)

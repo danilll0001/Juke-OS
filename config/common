@@ -1,0 +1,7 @@
+# live-build common configuration for Juke OS
+LB_ARCHITECTURE="amd64"
+LB_DISTRIBUTION="trixie"
+LB_PARENT_DISTRIBUTION="trixie"
+LB_ARCHIVE_AREAS="main contrib non-free non-free-firmware"
+LB_BOOTSTRAP="debootstrap"
+LB_UNION_FILESYSTEM="overlay"

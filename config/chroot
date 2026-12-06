@@ -1,0 +1,3 @@
+# live-build chroot configuration for Juke OS
+LB_CHROOT_FILESYSTEM="squashfs"
+LB_PACKAGES_LISTS="standard"

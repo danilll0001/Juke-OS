@@ -1,0 +1,43 @@
+name: Build Juke OS ISO
+
+on:
+  push:
+    branches: [ "main" ]
+  pull_request:
+    branches: [ "main" ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y live-build debootstrap squashfs-tools xorriso grub-pc-bin grub-efi-amd64-bin syslinux-common isolinux
+
+      - name: Configure live-build
+        run: |
+          lb config
+
+      - name: Build ISO
+        run: |
+          sudo lb build
+
+      - name: List built ISO
+        run: |
+          ls -lh *.iso binary/ || true
+
+      - name: Upload ISO artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: juke-os-iso
+          path: |
+            *.iso
+            binary/*.iso
+          if-no-files-found: ignore
