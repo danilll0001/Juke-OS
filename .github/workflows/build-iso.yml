@@ -1,12 +1,12 @@
 name: Build Juke OS ISO
 
 on:
-  # push:
-  #   branches: [ "main" ]
-  #   paths-ignore:
-  #     - '**/*.md'
-  #   tags:
-  #     - 'v*'
+  push:
+    branches: [ "main" ]
+    paths-ignore:
+      - '**/*.md'
+    tags:
+      - 'v*'
   workflow_dispatch:
 
 jobs:
