@@ -1,0 +1,6 @@
+[Desktop Entry]
+Type=Application
+Name=Juke Wallpaper
+Exec=/usr/local/bin/juke-wallpaper
+OnlyShowIn=XFCE;
+NoDisplay=true
