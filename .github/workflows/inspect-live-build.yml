@@ -1,0 +1,70 @@
+name: Inspect Live-Build Bootloaders
+
+on:
+  workflow_dispatch:
+
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    container: debian:trixie
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install dependencies
+        run: |
+          apt-get update
+          apt-get install -y --no-install-recommends live-build findutils grep
+
+      - name: Inspect live-build bootloaders and configs
+        run: |
+          mkdir -p docs
+          {
+            echo "=== Live-Build Version ==="
+            dpkg -s live-build | grep Version || true
+            echo ""
+
+            echo "=== Find Bootloaders ==="
+            find /usr/share/live/build/bootloaders -maxdepth 3 || true
+            echo ""
+
+            files=(
+              "/usr/share/live/build/bootloaders/syslinux/live.cfg.in"
+              "/usr/share/live/build/bootloaders/syslinux/menu.cfg"
+              "/usr/share/live/build/bootloaders/syslinux/stdmenu.cfg"
+              "/usr/share/live/build/bootloaders/grub-pc/grub.cfg"
+              "/usr/share/live/build/bootloaders/grub-pc/live.cfg.in"
+              "/usr/share/live/build/bootloaders/grub-pc/config.cfg"
+              "/usr/share/live/build/bootloaders/grub-pc/theme.cfg"
+              "/usr/share/live/build/bootloaders/grub-efi/grub.cfg"
+            )
+
+            for f in "${files[@]}"; do
+              if [ -f "$f" ]; then
+                echo "=== FILE: $f ==="
+                head -n 80 "$f"
+                echo ""
+              else
+                echo "=== FILE: $f (NOT FOUND) ==="
+                echo ""
+              fi
+            done
+
+            echo "=== Grep in lb_binary scripts ==="
+            for script in /usr/lib/live/build/lb_binary_syslinux /usr/lib/live/build/lb_binary_grub-efi; do
+              if [ -f "$script" ]; then
+                echo "--- $script ---"
+                grep -n 'splash\|svg\|png\|background' "$script" || true
+                echo ""
+              else
+                echo "--- $script (NOT FOUND) ---"
+                echo ""
+              fi
+            done
+          } > docs/live-build-bootloaders.txt
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: live-build-bootloaders
+          path: docs/live-build-bootloaders.txt
