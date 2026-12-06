@@ -28,3 +28,11 @@
 - Boot-Menü BIOS: Text "Boot menu" und Liste überlappen das Logo. Logo im Bild höher setzen (branding/generate_assets.py).
 - UEFI-Boot-Menü ansehen: uefi-screenshot-10s.png fehlt im Test.
 - Test auf dem Aspire per USB (Rufus, MBR, DD-Modus).
+
+## Nächster Schritt nach dem Hintergrund: Home-Screen/Desktop aufhübschen (Normal-Modus)
+Der Standard-XFCE-Desktop sieht hässlich aus. Ziel: modern, dunkel, passend zum Juke-Logo (#0F2A2E, #F5E9D3, #FFB454).
+- Desktop-Icons weg (Floppy Disk, File System, Trash, Home), sauberer Desktop
+- Dunkles GTK-Theme und modernes Icon-Set (Pakete in trixie prüfen), Akzentfarbe Orange
+- Obere Leiste schlanker (Uhr, WLAN, Ton, Akku), unten ein Dock (macOS-ähnlich)
+- Schrift, Fensterrahmen, Mauszeiger, Anmeldebild im selben Stil
+- Muss auf 4 GB RAM flüssig laufen (Effekte abschaltbar)
