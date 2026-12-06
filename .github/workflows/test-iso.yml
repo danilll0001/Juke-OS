@@ -1,0 +1,223 @@
+name: Test Juke OS ISO
+
+on:
+  workflow_run:
+    workflows: ["Build Juke OS ISO"]
+    types:
+      - completed
+  workflow_dispatch:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install QEMU, OVMF, and ImageMagick
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y qemu-system-x86 ovmf imagemagick python3-pil
+
+      - name: Download ISO Artifact
+        run: |
+          mkdir -p artifacts
+          if [ "${{ github.event_name }}" == "workflow_run" ]; then
+            RUN_ID="${{ github.event.workflow_run.id }}"
+          else
+            RUN_ID=$(gh run list --workflow="build-iso.yml" --status=success --limit 1 --json databaseId -q ".[0].databaseId")
+          fi
+          echo "Downloading artifact from run ID: $RUN_ID"
+          gh run download "$RUN_ID" -n juke-os-iso -D artifacts || true
+          ls -lh artifacts/
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Determine KVM availability and wait time
+        id: kvm
+        run: |
+          if [ -e /dev/kvm ] && [ -r /dev/kvm ] && [ -w /dev/kvm ]; then
+            echo "kvm=true" >> $GITHUB_OUTPUT
+            echo "flag=-enable-kvm" >> $GITHUB_OUTPUT
+            echo "timeout=150" >> $GITHUB_OUTPUT
+            echo "KVM is available. Using KVM with 150s timeout."
+          else
+            echo "kvm=false" >> $GITHUB_OUTPUT
+            echo "flag=" >> $GITHUB_OUTPUT
+            echo "timeout=300" >> $GITHUB_OUTPUT
+            echo "KVM is NOT available. Using TCG with 300s timeout."
+          fi
+
+      - name: Find ISO file
+        id: find-iso
+        run: |
+          ISO_FILE=$(find artifacts -name "*.iso" | head -n 1)
+          if [ -z "$ISO_FILE" ]; then
+            ISO_FILE=$(ls *.iso binary/*.iso 2>/dev/null | head -n 1)
+          fi
+          echo "iso_path=$ISO_FILE" >> $GITHUB_OUTPUT
+          echo "Found ISO: $ISO_FILE"
+          if [ -f "$ISO_FILE" ]; then
+            ISO_SIZE=$(du -h "$ISO_FILE" | cut -f1)
+            echo "ISO_SIZE=$ISO_SIZE" >> $GITHUB_ENV
+          else
+            echo "ISO_SIZE=unknown" >> $GITHUB_ENV
+          fi
+
+      - name: Test A (BIOS Boot)
+        run: |
+          ISO="${{ steps.find-iso.outputs.iso_path }}"
+          TIMEOUT="${{ steps.kvm.outputs.timeout }}"
+          FLAG="${{ steps.kvm.outputs.flag }}"
+          
+          if [ -z "$ISO" ] || [ ! -f "$ISO" ]; then
+            echo "ERROR: ISO file not found!"
+            exit 1
+          fi
+          
+          echo "Starting QEMU (BIOS) with ISO: $ISO"
+          qemu-system-x86_64 \
+            -m 2G \
+            -cdrom "$ISO" \
+            -boot d \
+            -display none \
+            -monitor unix:qemu-monitor-bios.sock,server,nowait \
+            $FLAG \
+            -serial file:serial-bios.log &
+            
+          QEMU_PID=$!
+          echo "QEMU BIOS PID: $QEMU_PID"
+          
+          echo "Waiting $TIMEOUT seconds for boot..."
+          sleep "$TIMEOUT"
+          
+          echo "Taking screendump..."
+          python3 -c "
+          import socket, time
+          try:
+              s = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
+              s.connect('qemu-monitor-bios.sock')
+              s.sendall(b'screendump bios-screenshot.ppm\n')
+              time.sleep(2)
+              s.close()
+              print('Screendump requested successfully.')
+          except Exception as e:
+              print('Error taking screendump:', e)
+          "
+          
+          kill $QEMU_PID || true
+          
+          if [ -f bios-screenshot.ppm ]; then
+            convert bios-screenshot.ppm bios-screenshot.png
+            ls -lh bios-screenshot.png
+          else
+            echo "ERROR: bios-screenshot.ppm not generated."
+            convert -size 800x600 xc:black bios-screenshot.png
+          fi
+
+      - name: Test B (UEFI Boot)
+        run: |
+          ISO="${{ steps.find-iso.outputs.iso_path }}"
+          TIMEOUT="${{ steps.kvm.outputs.timeout }}"
+          FLAG="${{ steps.kvm.outputs.flag }}"
+          
+          if [ -f /usr/share/OVMF/OVMF_VARS.fd ]; then
+            cp /usr/share/OVMF/OVMF_VARS.fd ./ovmf_vars.fd
+          elif [ -f /usr/share/qemu/ovmf-x86_64.bin ]; then
+            # fallback or direct bios
+            true
+          fi
+          
+          UEFI_ARGS=""
+          if [ -f /usr/share/OVMF/OVMF_CODE.fd ] && [ -f ovmf_vars.fd ]; then
+            UEFI_ARGS="-drive if=pflash,format=raw,readonly=on,file=/usr/share/OVMF/OVMF_CODE.fd -drive if=pflash,format=raw,file=ovmf_vars.fd"
+          elif [ -f /usr/share/qemu/edk2-x86_64-code.fd ]; then
+            UEFI_ARGS="-bios /usr/share/qemu/edk2-x86_64-code.fd"
+          fi
+          
+          echo "Starting QEMU (UEFI) with ISO: $ISO"
+          qemu-system-x86_64 \
+            -m 2G \
+            $UEFI_ARGS \
+            -cdrom "$ISO" \
+            -boot d \
+            -display none \
+            -monitor unix:qemu-monitor-uefi.sock,server,nowait \
+            $FLAG \
+            -serial file:serial-uefi.log &
+            
+          QEMU_PID=$!
+          echo "QEMU UEFI PID: $QEMU_PID"
+          
+          echo "Waiting $TIMEOUT seconds for boot..."
+          sleep "$TIMEOUT"
+          
+          echo "Taking screendump..."
+          python3 -c "
+          import socket, time
+          try:
+              s = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
+              s.connect('qemu-monitor-uefi.sock')
+              s.sendall(b'screendump uefi-screenshot.ppm\n')
+              time.sleep(2)
+              s.close()
+              print('Screendump requested successfully.')
+          except Exception as e:
+              print('Error taking screendump:', e)
+          "
+          
+          kill $QEMU_PID || true
+          
+          if [ -f uefi-screenshot.ppm ]; then
+            convert uefi-screenshot.ppm uefi-screenshot.png
+            ls -lh uefi-screenshot.png
+          else
+            echo "ERROR: uefi-screenshot.ppm not generated."
+            convert -size 800x600 xc:black uefi-screenshot.png
+          fi
+
+      - name: Analyze Screenshots and Generate Summary
+        run: |
+          echo "### Juke OS Boot Test Report" >> $GITHUB_STEP_SUMMARY
+          echo "- **ISO Size:** ${ISO_SIZE:-unknown}" >> $GITHUB_STEP_SUMMARY
+          echo "- **KVM Enabled:** ${{ steps.kvm.outputs.kvm }}" >> $GITHUB_STEP_SUMMARY
+          
+          # Analyze BIOS screenshot
+          if [ -f bios-screenshot.png ]; then
+            BIOS_MEAN=$(identify -format "%[fx:mean]" bios-screenshot.png 2>/dev/null || echo "0")
+            echo "- **BIOS Screenshot Mean Brightness:** $BIOS_MEAN" >> $GITHUB_STEP_SUMMARY
+            BIOS_PASS=$(python3 -c "print(1 if float('$BIOS_MEAN') > 0.01 else 0)")
+            if [ "$BIOS_PASS" = "1" ]; then
+              echo "  - **BIOS Boot Test Result:** ✅ PASSED (Image is not black/empty)" >> $GITHUB_STEP_SUMMARY
+            else
+              echo "  - **BIOS Boot Test Result:** ❌ FAILED (Image appears black or empty)" >> $GITHUB_STEP_SUMMARY
+            fi
+          else
+            echo "- **BIOS Boot Test Result:** ❌ FAILED (Screenshot missing)" >> $GITHUB_STEP_SUMMARY
+          fi
+          
+          # Analyze UEFI screenshot
+          if [ -f uefi-screenshot.png ]; then
+            UEFI_MEAN=$(identify -format "%[fx:mean]" uefi-screenshot.png 2>/dev/null || echo "0")
+            echo "- **UEFI Screenshot Mean Brightness:** $UEFI_MEAN" >> $GITHUB_STEP_SUMMARY
+            UEFI_PASS=$(python3 -c "print(1 if float('$UEFI_MEAN') > 0.01 else 0)")
+            if [ "$UEFI_PASS" = "1" ]; then
+              echo "  - **UEFI Boot Test Result:** ✅ PASSED (Image is not black/empty)" >> $GITHUB_STEP_SUMMARY
+            else
+              echo "  - **UEFI Boot Test Result:** ❌ FAILED (Image appears black or empty)" >> $GITHUB_STEP_SUMMARY
+            fi
+          else
+            echo "- **UEFI Boot Test Result:** ❌ FAILED (Screenshot missing)" >> $GITHUB_STEP_SUMMARY
+          fi
+
+      - name: Upload Screenshots Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: juke-os-boot-screenshots
+          path: |
+            bios-screenshot.png
+            uefi-screenshot.png
+            serial-bios.log
+            serial-uefi.log
+          retention-days: 7
+          if-no-files-found: warn

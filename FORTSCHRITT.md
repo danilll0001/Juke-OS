@@ -5,9 +5,13 @@
   - [x] Schritt 1.1: Projektstruktur, `FORTSCHRITT.md` und `GEMINI.md` erstellt.
   - [x] Schritt 1.2: live-build Konfiguration in `config/` (Debian 13 trixie, amd64, iso-hybrid, BIOS/UEFI, main + non-free-firmware, Deutsch/Englisch, schlanke Paketliste ohne LibreOffice/xfce4-goodies, Korrektur `xfce4-wm` zu `xfwm4`).
   - [x] Schritt 1.3: GitHub Actions Workflow (`.github/workflows/build-iso.yml`) mit Debian Trixie Container, Artifact-Upload (7 Tage), SHA256-Prüfsumme und Release-Erstellung bei Tags `v*`.
+  - [x] Schritt 1.4: Automatisierter Boot-Test Workflow (`.github/workflows/test-iso.yml`) für BIOS und UEFI mit QEMU, KVM/TCG-Erkennung, Screendumps, ImageMagick-Auswertung und Job-Summary.
 - Stufe 2: Branding und Boot (Ausstehend)
 - Stufe 3: Launcher Juke TV und TV-Modus (Ausstehend)
 - Stufe 4: Setup-Assistent (Ausstehend)
 - Stufe 5: Normal-Modus (Ausstehend)
 - Stufe 6: Calamares Installer (Ausstehend)
 - Stufe 7: Updates (Ausstehend)
+
+## Protokoll
+- [2026-12-06] Erstellung von `.github/workflows/test-iso.yml` für automatisierte BIOS- und UEFI-Boot-Tests per QEMU, mit artifact download (via workflow_run oder workflow_dispatch), KVM/TCG Timeout-Steuerung, QEMU-Monitor Screendumps, ImageMagick-Helligkeitsprüfung und Job-Summary.
