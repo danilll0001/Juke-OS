@@ -23,3 +23,8 @@
 - [2026-12-06] Syslinux-Hintergrundbild in `config/bootloaders/syslinux/splash.png` durch `branding/boot-640x480.png` ersetzt.
 - [2026-12-06] Erstellung von `.github/workflows/test-iso.yml` für automatisierte BIOS- und UEFI-Boot-Tests per QEMU, mit artifact download, KVM/TCG Timeout-Steuerung, QEMU-Monitor Screendumps, ImageMagick-Helligkeitsprüfung und Job-Summary.
 - [2026-12-06] Live-Build-Bootloader in Debian Trixie via GitHub Actions inspiziert und in `docs/live-build-bootloaders.txt` gespeichert.
+
+## Offen (später)
+- Boot-Menü BIOS: Text "Boot menu" und Liste überlappen das Logo. Logo im Bild höher setzen (branding/generate_assets.py).
+- UEFI-Boot-Menü ansehen: uefi-screenshot-10s.png fehlt im Test.
+- Test auf dem Aspire per USB (Rufus, MBR, DD-Modus).
