@@ -1,0 +1,12 @@
+#!/bin/sh
+set -e
+
+if [ -f /usr/lib/os-release ]; then
+    sed -i 's/^NAME=.*/NAME="Juke OS"/' /usr/lib/os-release
+    sed -i 's/^PRETTY_NAME=.*/PRETTY_NAME="Juke OS"/' /usr/lib/os-release
+fi
+
+if [ -f /etc/os-release ]; then
+    sed -i 's/^NAME=.*/NAME="Juke OS"/' /etc/os-release
+    sed -i 's/^PRETTY_NAME=.*/PRETTY_NAME="Juke OS"/' /etc/os-release
+fi

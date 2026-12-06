@@ -1,0 +1,61 @@
+import subprocess
+import os
+from PIL import Image, ImageDraw, ImageFont
+
+# 1. Generate 512x512 logo PNG from logo.svg
+subprocess.run(["rsvg-convert", "-w", "512", "-h", "512", "branding/logo.svg", "-o", "branding/logo-512.png"], check=True)
+subprocess.run(["rsvg-convert", "-w", "512", "-h", "512", "branding/logo-transparent.svg", "-o", "branding/logo-transparent-512.png"], check=True)
+
+# Helper to find a sans font
+font_paths = [
+    "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf",
+    "/usr/share/fonts/truetype/liberation/LiberationSans-Bold.ttf",
+    "/usr/share/fonts/truetype/freefont/FreeSansBold.ttf",
+]
+font_path = None
+for fp in font_paths:
+    if os.path.exists(fp):
+        font_path = fp
+        break
+
+def create_boot_background(width, height, output_path):
+    # Background color #0F2A2E -> RGB(15, 42, 46)
+    img = Image.new("RGB", (width, height), color=(15, 42, 46))
+    draw = ImageDraw.Draw(img)
+    
+    # Render transparent logo to PNG at appropriate size
+    logo_size = height // 3
+    logo_png_path = f"/tmp/logo_temp_{width}x{height}.png"
+    subprocess.run(["rsvg-convert", "-w", str(logo_size), "-h", str(logo_size), "branding/logo-transparent.svg", "-o", logo_png_path], check=True)
+    
+    logo_img = Image.open(logo_png_path).convert("RGBA")
+    logo_w, logo_h = logo_img.size
+    
+    x = (width - logo_w) // 2
+    y = (height - logo_h) // 2 - 40
+    
+    img.paste(logo_img, (x, y), logo_img)
+    
+    # Draw text "Juke OS" below logo in cream #F5E9D3 -> RGB(245, 233, 211)
+    text = "Juke OS"
+    font_size = height // 12
+    if font_path:
+        font = ImageFont.truetype(font_path, font_size)
+    else:
+        font = ImageFont.load_default()
+        
+    bbox = draw.textbbox((0, 0), text, font=font)
+    tw = bbox[2] - bbox[0]
+    
+    tx = (width - tw) // 2
+    ty = y + logo_h + 30
+    
+    draw.text((tx, ty), text, fill=(245, 233, 211), font=font)
+    
+    img.save(output_path)
+    print(f"Created background: {output_path}")
+
+create_boot_background(640, 480, "branding/boot-640x480.png")
+create_boot_background(640, 480, "branding/boot-background-640x480.png")
+create_boot_background(1920, 1080, "branding/grub-1920x1080.png")
+create_boot_background(1920, 1080, "branding/grub-background-1920x1080.png")
