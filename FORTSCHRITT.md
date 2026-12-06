@@ -38,3 +38,8 @@ Der Standard-XFCE-Desktop sieht hässlich aus. Ziel: modern, dunkel, passend zum
 - Obere Leiste schlanker (Uhr, WLAN, Ton, Akku), unten ein Dock (macOS-ähnlich)
 - Schrift, Fensterrahmen, Mauszeiger, Anmeldebild im selben Stil
 - Muss auf 4 GB RAM flüssig laufen (Effekte abschaltbar)
+
+## Später (Stufe 5): Dock und Fensterknöpfe im Normal-Modus
+- Dock genau wie macOS: Icons heben/vergrößern sich beim Darüberfahren (Zoom), laufende Apps mit Punkt, Papierkorb am Ende. Kandidat: Plank (leicht, hat Zoom), Paketname in trixie prüfen.
+- Fensterknöpfe (Schließen, Minimieren, Maximieren) in den Einstellungen wählbar: Mac-Stil (links, farbige Punkte), Windows-Stil (rechts, eckig), Linux-Stil (rechts, rund). Umsetzung über xfwm4-Theme und button_layout.
+- Alles abschaltbar für schwache Hardware (Animationen aus).
