@@ -1,2 +1,2 @@
 # live-build bootstrap configuration for Juke OS
-# (Empty or default options)
+LB_BOOTSTRAP_FLAT="false"
