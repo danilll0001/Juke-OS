@@ -12,7 +12,7 @@
   - [x] Schritt 1c: Bootloader-Vorlagen nach `config/bootloaders/` kopiert, Hintergründe (`boot-640x480.png` für Syslinux/Isolinux als `splash.png`, `grub-1920x1080.png` für GRUB als `grub-background.png`) gesetzt, Menütitel "Juke OS" und Einträge "Juke OS (Live)" sowie "Juke OS (abgesicherter Modus)" konfiguriert.
   - [x] Schritt 1d: Desktop-Wallpaper `branding/wallpaper-1920x1080.png` mit Farbverlauf (#0F2A2E nach #153B41) und zentriertem 14%-Logo (35% Deckkraft) erzeugt.
   - [x] Schritt 2a: Desktop-Wallpaper mit Farbverlauf und zentriertem Logo (151px, 35% Deckkraft) via `make_wallpaper.py` erzeugt (erledigt).
-  - [x] Schritt 2b: Wallpaper nach `config/includes.chroot/usr/share/backgrounds/juke/wallpaper.png` kopiert und LightDM-Greeter-Konfiguration (`50-juke.conf`) angelegt.
+  - [x] Schritt 2b: Wallpaper nach `config/includes.chroot/usr/share/backgrounds/juke/wallpaper.png` kopiert und LightDM-Greeter-Konfiguration (`50-juke.conf`) angelegt (Schritt 2b erledigt).
 - Stufe 3: Launcher Juke TV und TV-Modus (Ausstehend)
 - Stufe 4: Setup-Assistent (Ausstehend)
 - Stufe 5: Normal-Modus (Ausstehend)
