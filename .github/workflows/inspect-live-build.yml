@@ -19,6 +19,7 @@ jobs:
           apt-get install -y --no-install-recommends live-build findutils grep
 
       - name: Inspect live-build bootloaders and configs
+        shell: bash
         run: |
           mkdir -p docs
           {
