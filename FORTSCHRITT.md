@@ -28,6 +28,7 @@
 - [2026-12-06] Live-Build-Bootloader in Debian Trixie via GitHub Actions inspiziert und in `docs/live-build-bootloaders.txt` gespeichert.
 - [2026-12-06] Desktop-Wallpaper `branding/wallpaper-1920x1080.png` mit Farbverlauf (#0F2A2E nach #153B41) und zentriertem 14%-Logo (35% Deckkraft) in `branding/generate_assets.py` implementiert und erzeugt.
 - [2026-12-06] Wallpaper nach `config/includes.chroot/usr/share/backgrounds/juke/wallpaper.png` kopiert und LightDM-Greeter-Konfiguration (`50-juke.conf`) für den Login-Hintergrund eingerichtet.
+- [2026-12-08] Desktop aufgebhübscht: Desktop-Icons in `juke-wallpaper` Skript per `xfconf-query` deaktiviert, `plank`, `arc-theme` und `papirus-icon-theme` zur Paketliste hinzugefügt, sowie Live-Build-Hook `0200-juke-theme.hook.chroot` für Arc-Dark Theme, Papirus-Dark Icons und XFWM4-Konfiguration erstellt.
 
 ## Offen (später)
 - Boot-Menü BIOS: Text "Boot menu" und Liste überlappen das Logo. Logo im Bild höher setzen (branding/generate_assets.py).

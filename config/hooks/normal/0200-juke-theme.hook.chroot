@@ -1,0 +1,58 @@
+#!/bin/bash
+set -e
+
+# Set default XFCE theme and icons globally via xfconf defaults or /etc/xdg/xfce4/xfconf/xfce-perchannel-xml/
+# Or we can create an autostart script or apply via xfconf during first boot.
+# Alternatively, configure xsettings.xml in /etc/xdg/xfce4/xfconf/xfce-perchannel-xml/xsettings.xml
+
+mkdir -p /etc/xdg/xfce4/xfconf/xfce-perchannel-xml
+
+cat << 'EOF' > /etc/xdg/xfce4/xfconf/xfce-perchannel-xml/xsettings.xml
+<?channel name="xsettings" version="1.0"?>
+<channel name="xsettings" version="1.0">
+  <property name="Net" type="empty">
+    <property name="ThemeName" type="string" value="Arc-Dark"/>
+    <property name="IconThemeName" type="string" value="Papirus-Dark"/>
+    <property name="DoubleClickTime" type="int" value="250"/>
+    <property name="DoubleClickDistance" type="int" value="5"/>
+    <property name="DndDragThreshold" type="int" value="8"/>
+    <property name="CursorThemeName" type="string" value="default"/>
+    <property name="CursorThemeSize" type="int" value="0"/>
+    <property name="FontName" type="string" value="Sans 10"/>
+    <property name="MonospaceFontName" type="string" value="Monospace 10"/>
+    <property name="EnableEventSounds" type="bool" value="false"/>
+    <property name="EnableInputFeedbackSounds" type="bool" value="false"/>
+    <property name="SoundThemeName" type="string" value="freedesktop"/>
+    <property name="ShowIconsInButtons" type="bool" value="true"/>
+    <property name="ShowIconsInMenus" type="bool" value="true"/>
+    <property name="DecorationLayout" type="string" value="close,minimize,maximize:"/>
+  </property>
+  <property name="Gtk" type="empty">
+    <property name="DecorationLayout" type="string" value="close,minimize,maximize:"/>
+    <property name="ClientSideDecorations" type="bool" value="true"/>
+    <property name="CursorThemeName" type="string" value="default"/>
+    <property name="CursorThemeSize" type="int" value="0"/>
+    <property name="FontName" type="string" value="Sans 10"/>
+    <property name="KeyThemeName" type="string" value="Default"/>
+  </property>
+</channel>
+EOF
+
+cat << 'EOF' > /etc/xdg/xfce4/xfconf/xfce-perchannel-xml/xfwm4.xml
+<?channel name="xfwm4" version="1.0"?>
+<channel name="xfwm4" version="1.0">
+  <property name="general" type="empty">
+    <property name="theme" type="string" value="Arc-Dark"/>
+    <property name="box_move" type="bool" value="false"/>
+    <property name="box_resize" type="bool" value="false"/>
+    <property name="click_to_focus" type="bool" value="true"/>
+    <property name="focus_delay" type="int" value="250"/>
+    <property name="focus_new" type="bool" value="true"/>
+    <property name="raise_on_click" type="bool" value="true"/>
+    <property name="raise_on_focus" type="bool" value="false"/>
+    <property name="snap_to_border" type="bool" value="true"/>
+    <property name="tile_on_edge" type="bool" value="true"/>
+    <property name="zoom_desktop" type="bool" value="true"/>
+  </property>
+</channel>
+EOF
